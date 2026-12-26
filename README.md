@@ -1,42 +1,18 @@
-# Lotus Jellyfin
-
-A fork of [Lotus](https://github.com/dn0ne/lotus) by dn0ne that also streams music from a
-[Jellyfin](https://jellyfin.org/) server. Based on Lotus 1.2.0 and modified in December 2026.
-Licensed under GPL-3.0, like the original.
-
-**What this fork adds**
-- Jellyfin tracks appear in the same tabs, search, queue and playlists as local files
-- Stream quality: original, 320, 192 or 128 kbps. Formats the phone can't play are converted by the server
-- Cover art and lyrics from the server, and playback reporting for play counts
-- The library list is cached, and refreshed on launch or from Settings > Jellyfin
-
-It installs next to the original app, because it has its own application ID.
-
-**Building with GitHub Actions**
-
-Pushing to a fork builds the APK (Actions > Build APK > Artifacts). To let new builds install over
-older ones, create a signing key once and store it as the repository secret `SIGNING_KEYSTORE_BASE64`:
-
-```bash
-keytool -genkeypair -keystore lotus.keystore -storepass android -keypass android \
-  -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Lotus Jellyfin"
-base64 < lotus.keystore | tr -d '\n'
-```
-
-Keep `lotus.keystore` private and backed up.
-
----
-
 <div align="center">
-  <img src="fastlane/metadata/android/en-US/images/icon-fit.png" width="200px" />
+  <img src="fastlane/metadata/android/en-US/images/icon-fit.png" width="160px" alt="Lotusfin icon" />
 
-  # Lotus
+  # Lotusfin
 
-  ### Music player for Android
-  
+  ### Music player for Android, with Jellyfin streaming
+
 </div>
 
+Lotusfin plays the music on your phone and the music on your own [Jellyfin](https://jellyfin.org/)
+server from one library. It is a fork of [Lotus](https://github.com/dn0ne/lotus) by dn0ne.
+
 ## Screenshots
+
+From the original Lotus app, which Lotusfin shares its interface with.
 
 <div align="center">
   <div>
@@ -52,51 +28,49 @@ Keep `lotus.keystore` private and backed up.
 </div>
 
 ## Features
-- Enjoy your favorite music in a variety of formats, including MP3, FLAC, OGG, WAV, and more
-- Easily browse tracks, albums, artists, and genres, and create custom playlists
-- Enhance your listening experience with synchronized lyrics from [LRCLIB](https://lrclib.net/)
-- Manually update track details or fetch accurate info from [MusicBrainz](https://musicbrainz.org/)
-- Designed with [Material You](https://m3.material.io/) and supports dynamic color palettes
 
-## Download
-Latest stable version is available on [GitHub releases](https://github.com/dn0ne/lotus/releases/latest)
+**Added in Lotusfin**
+- Jellyfin tracks appear in the same tabs, search, queue and playlists as local files
+- Stream quality: original, 320, 192 or 128 kbps. Formats the phone can't play are converted by the server
+- Cover art and lyrics from the server, and playback reporting for play counts
+- The library list is cached, and refreshed on launch or from Settings > Jellyfin
 
-Stable releases are also available on [F-Droid](https://f-droid.org/packages/com.dn0ne.lotus)
+**From Lotus**
+- Plays MP3, FLAC, OGG, WAV and more
+- Browse tracks, albums, artists and genres, and create playlists
+- Synchronized lyrics from [LRCLIB](https://lrclib.net/)
+- Edit the tags of local files by hand or from [MusicBrainz](https://musicbrainz.org/)
+- [Material You](https://m3.material.io/) design with dynamic colors
 
-## Support
-If you enjoy using Lotus, consider [buying me a coffee](https://en.liberapay.com/dn0ne/donate)!
+## Connect to Jellyfin
+
+Open Settings > Jellyfin and enter the server address, username and password. The password is not
+stored. Home network addresses such as `192.168.1.10:8096` work as they are. For a server on the
+internet without https, type `http://` before the address.
 
 ## Build
-1. **Get the Source Code**  
-   - Clone the repository or download the source code:
-     ```bash
-     git clone https://github.com/dn0ne/lotus.git
-     ```
 
-2. **Open project in Android Studio**  
-   - Launch Android Studio.  
-   - Select **File > Open** and navigate to the project's folder.  
-   - Click **OK** to open the project.
+Every push builds the APK with GitHub Actions: open Actions > Build APK, pick a run, and download
+the artifact. To build it yourself, open the project in Android Studio or run
+`./gradlew assembleRelease`.
 
-3. **Run the project**  
-   - Wait for the project to sync and build (Gradle sync may take some time).  
-   - Ensure a device or emulator is connected.  
-   - Click the **Run** button or press `Shift + F10` to build and launch the app.  
+To let new builds install over older ones, create a signing key once and store the output of the
+second command as the repository secret `SIGNING_KEYSTORE_BASE64`:
 
-That's it! The app should now be running. 
+```bash
+keytool -genkeypair -keystore lotusfin.keystore -storepass android -keypass android \
+  -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Lotusfin"
+base64 < lotusfin.keystore | tr -d '\n'
+```
 
-## Credits
-Some UI elements are inspired by [Vanilla](https://github.com/vanilla-music/vanilla)
+Keep `lotusfin.keystore` private and backed up.
 
-Lyrics UI is inspired by [Beautiful Lyrics](https://github.com/surfbryce/beautiful-lyrics)
+## Credits and license
 
-[MaterialKolor](https://github.com/jordond/materialkolor)
+Lotusfin is based on [Lotus](https://github.com/dn0ne/lotus) 1.2.0 by dn0ne, and was modified
+starting in December 2026. If you enjoy the app, consider
+[supporting the original author](https://en.liberapay.com/dn0ne/donate).
+Some UI elements are inspired by [Vanilla](https://github.com/vanilla-music/vanilla).
 
-[kmpalette](https://github.com/jordond/kmpalette)
-
-[Reorderable](https://github.com/Calvin-LL/Reorderable)
-
-[jaudiotagger](https://bitbucket.org/ijabz/jaudiotagger/src/master/)
-
-## License
-Lotus is licensed under [GPLv3](LICENSE.md)
+Licensed under [GPL-3.0](LICENSE.md), like the original. Lotusfin is not affiliated with the
+Jellyfin project.

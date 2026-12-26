@@ -44,7 +44,7 @@ class JellyfinApiTest {
     @Test
     fun authorizationHeaderCannotBeBroken() {
         assertEquals(
-            "MediaBrowser Client=\"Lotus Jellyfin\", Device=\"Pixel 9\", DeviceId=\"device-1\", " +
+            "MediaBrowser Client=\"Lotusfin\", Device=\"Pixel 9\", DeviceId=\"device-1\", " +
                     "Version=\"1.2.0\", Token=\"secret\"",
             api.authorization("secret")
         )

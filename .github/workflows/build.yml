@@ -36,6 +36,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: lotus-jellyfin-apk
+          name: lotusfin-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error

@@ -85,7 +85,7 @@ class JellyfinApi(
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val deviceId = deviceId.headerSafe()
-    private val clientInfo = "MediaBrowser Client=\"Lotus Jellyfin\", " +
+    private val clientInfo = "MediaBrowser Client=\"Lotusfin\", " +
             "Device=\"${deviceName.headerSafe().ifBlank { "Android" }}\", " +
             "DeviceId=\"${this.deviceId}\", Version=\"${appVersion.headerSafe()}\""
 
