@@ -1,6 +1,7 @@
 package com.dn0ne.player.app.data
 
 import android.content.Context
+import com.dn0ne.player.app.data.remote.jellyfin.isJellyfin
 import com.dn0ne.player.app.domain.lyrics.Lyrics
 import com.dn0ne.player.app.domain.result.DataError
 import com.dn0ne.player.app.domain.result.Result
@@ -13,6 +14,9 @@ import java.io.FileOutputStream
 
 class LyricsReaderImpl(private val context: Context) : LyricsReader {
     override fun readFromTag(track: Track): Result<Lyrics?, DataError.Local> {
+        // There is no local file to read tags from.
+        if (track.isJellyfin) return Result.Success(null)
+
         var lyrics: Lyrics? = null
 
         var file: File? = null
@@ -42,7 +46,7 @@ class LyricsReaderImpl(private val context: Context) : LyricsReader {
             )
         }
 
-        context.cacheDir?.deleteRecursively()
+        file?.delete()
         return Result.Success(lyrics)
     }
 }

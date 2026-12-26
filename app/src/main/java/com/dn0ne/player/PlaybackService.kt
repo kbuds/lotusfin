@@ -14,10 +14,18 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import com.dn0ne.player.app.data.remote.jellyfin.JellyfinPlaybackReporter
+import com.dn0ne.player.app.data.remote.jellyfin.JellyfinRepository
+import com.dn0ne.player.app.data.remote.jellyfin.jellyfinDataSourceFactory
 import com.dn0ne.player.core.data.Settings
+import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -25,6 +33,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.koin.android.ext.android.get
 import java.lang.Exception
+import java.util.concurrent.Executors
 
 private class EqualizerSettings(context: Context) {
     private val sharedPreferences =
@@ -209,8 +218,11 @@ class EqualizerController(context: Context) {
 
 class PlaybackService : MediaSessionService() {
     private var mediaSession: MediaSession? = null
+    private var playbackReporter: JellyfinPlaybackReporter? = null
+    private val artworkExecutor = Executors.newSingleThreadExecutor()
     private val equalizerController = get<EqualizerController>()
 
+    @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
 
@@ -220,13 +232,22 @@ class PlaybackService : MediaSessionService() {
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
             .build()
 
+        val jellyfinRepository = get<JellyfinRepository>()
+        val dataSourceFactory = jellyfinDataSourceFactory(this, jellyfinRepository)
+
+        // Tracks that the server converts on the fly arrive without a length or a seek table.
+        val extractorsFactory = DefaultExtractorsFactory()
+            .setConstantBitrateSeekingEnabled(true)
+            .setConstantBitrateSeekingAlwaysEnabled(true)
+
         val player = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory))
+            .setWakeMode(C.WAKE_MODE_NETWORK)
             .setAudioAttributes(audioAttributes, shouldHandleAudioFocus)
             .setHandleAudioBecomingNoisy(true)
             .build()
 
         player.addListener(object : Player.Listener {
-            @OptIn(UnstableApi::class)
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING) {
                     val audioSessionId = player.audioSessionId
@@ -236,6 +257,9 @@ class PlaybackService : MediaSessionService() {
                 }
             }
         })
+
+        playbackReporter = JellyfinPlaybackReporter(player, jellyfinRepository)
+            .also { player.addListener(it) }
 
         SleepTimer.addOnFinishCallback {
             player.stop()
@@ -254,6 +278,14 @@ class PlaybackService : MediaSessionService() {
 
         mediaSession = MediaSession.Builder(this, player)
             .setSessionActivity(pendingIntent)
+            .setBitmapLoader(
+                CacheBitmapLoader(
+                    DataSourceBitmapLoader(
+                        MoreExecutors.listeningDecorator(artworkExecutor),
+                        dataSourceFactory
+                    )
+                )
+            )
             .build()
     }
 
@@ -271,11 +303,14 @@ class PlaybackService : MediaSessionService() {
     override fun onDestroy() {
         equalizerController.releaseEqualizer()
         SleepTimer.stop()
+        playbackReporter?.release()
+        playbackReporter = null
         mediaSession?.run {
             player.release()
             release()
             mediaSession = null
         }
+        artworkExecutor.shutdown()
         super.onDestroy()
     }
 

@@ -1,7 +1,7 @@
 package com.dn0ne.player.app.domain.track
 
 import android.net.Uri
-import androidx.media3.common.MediaItem
+import com.dn0ne.player.app.data.remote.jellyfin.buildTrackMediaItem
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.buildClassSerialDescriptor
@@ -97,8 +97,15 @@ object TrackSerializer : KSerializer<Track> {
             require(uriString.isNotBlank() && coverArtUriString.isNotBlank() && duration >= 0 && size >= 0)
 
             val uri = Uri.parse(uriString)
-            val mediaItem = MediaItem.fromUri(uri)
             val coverArtUri = Uri.parse(coverArtUriString)
+            val mediaItem = buildTrackMediaItem(
+                uri = uri,
+                coverArtUri = coverArtUri,
+                title = title,
+                artist = artist,
+                album = album,
+                albumArtist = albumArtist
+            )
             Track(
                 uri = uri,
                 mediaItem = mediaItem,

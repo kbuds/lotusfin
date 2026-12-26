@@ -15,7 +15,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.dn0ne.lotus"
+        applicationId = "com.dn0ne.lotus.jellyfin"
         minSdk = 24
         targetSdk = 35
         versionCode = 1_002_000
@@ -79,7 +79,7 @@ android {
     applicationVariants.all {
         outputs.all {
             (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
-                "lotus-${defaultConfig.versionName}-${name}.apk"
+                "lotus-jellyfin-${defaultConfig.versionName}-${name}.apk"
         }
     }
 
@@ -131,6 +131,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.coil)
+    implementation(libs.coil.network.okhttp)
     implementation(libs.kmpalette.core)
     implementation(libs.materialkolor)
     implementation(libs.jaudiotagger)

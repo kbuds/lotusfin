@@ -329,4 +329,31 @@
 
     <string name="copy_error">Скопіювати помилку</string>
     <string name="select_all">Обрати всі</string>
+
+    <!-- Jellyfin -->
+    <string name="jellyfin">Jellyfin</string>
+    <string name="jellyfin_supporting_text">Слухайте музику зі свого сервера</string>
+    <string name="jellyfin_server_address">Адреса сервера</string>
+    <string name="jellyfin_username">Ім\'я користувача</string>
+    <string name="jellyfin_password">Пароль</string>
+    <string name="jellyfin_sign_in">Увійти</string>
+    <string name="jellyfin_sign_out">Вийти</string>
+    <string name="jellyfin_sign_out_explain">Прибрати музику цього сервера із застосунку</string>
+    <string name="jellyfin_signed_in_as">Ви увійшли як %1$s</string>
+    <string name="jellyfin_sync">Синхронізувати бібліотеку</string>
+    <string name="jellyfin_syncing">Синхронізація…</string>
+    <string name="jellyfin_track_count">Треків: %1$d</string>
+    <string name="jellyfin_quality">Якість потоку</string>
+    <string name="jellyfin_quality_explain">Застосується з наступного завантаженого треку</string>
+    <string name="jellyfin_quality_original">Оригінал</string>
+    <string name="jellyfin_quality_kbps">%1$d кбіт/с</string>
+    <string name="jellyfin_error_address">Перевірте адресу сервера</string>
+    <string name="jellyfin_error_unreachable">Сервер недоступний</string>
+    <string name="jellyfin_error_insecure">Не вдалося підключитися через https. Щоб підключитися без шифрування, введіть http:// перед адресою.</string>
+    <string name="jellyfin_error_not_jellyfin">За цією адресою немає сервера Jellyfin</string>
+    <string name="jellyfin_error_credentials">Неправильне ім\'я користувача або пароль</string>
+    <string name="jellyfin_error_session">Сеанс завершився. Вийдіть і увійдіть знову.</string>
+    <string name="jellyfin_error_server">Сервер повернув помилку</string>
+    <string name="jellyfin_playback_failed">Не вдалося відтворити трек із Jellyfin</string>
+    <string name="jellyfin_track_is_read_only">Треки з Jellyfin не можна редагувати тут</string>
 </resources>

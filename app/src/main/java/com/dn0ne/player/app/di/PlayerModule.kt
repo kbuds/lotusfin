@@ -1,11 +1,15 @@
 package com.dn0ne.player.app.di
 
+import android.os.Build
 import com.dn0ne.player.EqualizerController
 import com.dn0ne.player.app.data.LyricsReader
 import com.dn0ne.player.app.data.LyricsReaderImpl
 import com.dn0ne.player.app.data.MetadataWriter
 import com.dn0ne.player.app.data.MetadataWriterImpl
 import com.dn0ne.player.app.data.SavedPlayerState
+import com.dn0ne.player.app.data.remote.jellyfin.JellyfinApi
+import com.dn0ne.player.app.data.remote.jellyfin.JellyfinPreferences
+import com.dn0ne.player.app.data.remote.jellyfin.JellyfinRepository
 import com.dn0ne.player.app.data.remote.lyrics.LrclibLyricsProvider
 import com.dn0ne.player.app.data.remote.lyrics.LyricsProvider
 import com.dn0ne.player.app.data.remote.metadata.MetadataProvider
@@ -19,6 +23,7 @@ import com.dn0ne.player.app.data.repository.RealmPlaylistRepository
 import com.dn0ne.player.app.data.repository.TrackRepository
 import com.dn0ne.player.app.data.repository.TrackRepositoryImpl
 import com.dn0ne.player.app.presentation.PlayerViewModel
+import com.dn0ne.player.core.util.getAppVersionName
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
@@ -59,6 +64,23 @@ val playerModule = module {
                 requestTimeoutMillis = 180000
             }
         }
+    }
+
+    single<JellyfinPreferences> {
+        JellyfinPreferences(context = androidContext())
+    }
+
+    single<JellyfinRepository> {
+        val preferences = get<JellyfinPreferences>()
+        JellyfinRepository(
+            context = androidContext(),
+            preferences = preferences,
+            api = JellyfinApi(
+                deviceId = preferences.deviceId,
+                deviceName = Build.MODEL.orEmpty(),
+                appVersion = androidContext().getAppVersionName().orEmpty()
+            )
+        )
     }
 
     single<MetadataProvider> {
@@ -123,7 +145,8 @@ val playerModule = module {
             unsupportedArtworkEditFormats = get<MetadataWriter>().unsupportedArtworkEditFormats,
             settings = get(),
             musicScanner = get(),
-            equalizerController = get()
+            equalizerController = get(),
+            jellyfinRepository = get()
         )
     }
 }

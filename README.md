@@ -1,3 +1,32 @@
+# Lotus Jellyfin
+
+A fork of [Lotus](https://github.com/dn0ne/lotus) by dn0ne that also streams music from a
+[Jellyfin](https://jellyfin.org/) server. Based on Lotus 1.2.0 and modified in December 2026.
+Licensed under GPL-3.0, like the original.
+
+**What this fork adds**
+- Jellyfin tracks appear in the same tabs, search, queue and playlists as local files
+- Stream quality: original, 320, 192 or 128 kbps. Formats the phone can't play are converted by the server
+- Cover art and lyrics from the server, and playback reporting for play counts
+- The library list is cached, and refreshed on launch or from Settings > Jellyfin
+
+It installs next to the original app, because it has its own application ID.
+
+**Building with GitHub Actions**
+
+Pushing to a fork builds the APK (Actions > Build APK > Artifacts). To let new builds install over
+older ones, create a signing key once and store it as the repository secret `SIGNING_KEYSTORE_BASE64`:
+
+```bash
+keytool -genkeypair -keystore lotus.keystore -storepass android -keypass android \
+  -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Lotus Jellyfin"
+base64 < lotus.keystore | tr -d '\n'
+```
+
+Keep `lotus.keystore` private and backed up.
+
+---
+
 <div align="center">
   <img src="fastlane/metadata/android/en-US/images/icon-fit.png" width="200px" />
 

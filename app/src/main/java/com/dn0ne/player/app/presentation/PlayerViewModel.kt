@@ -9,11 +9,15 @@ import androidx.compose.ui.util.fastMap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import com.dn0ne.player.EqualizerController
 import com.dn0ne.player.R
 import com.dn0ne.player.app.data.LyricsReader
 import com.dn0ne.player.app.data.SavedPlayerState
+import com.dn0ne.player.app.data.remote.jellyfin.JellyfinRepository
+import com.dn0ne.player.app.data.remote.jellyfin.isJellyfin
+import com.dn0ne.player.app.data.remote.jellyfin.matches
 import com.dn0ne.player.app.data.remote.lyrics.LyricsProvider
 import com.dn0ne.player.app.data.remote.metadata.MetadataProvider
 import com.dn0ne.player.app.data.repository.LyricsRepository
@@ -67,7 +71,8 @@ class PlayerViewModel(
     private val unsupportedArtworkEditFormats: List<String>,
     val settings: Settings,
     private val musicScanner: MusicScanner,
-    private val equalizerController: EqualizerController
+    private val equalizerController: EqualizerController,
+    private val jellyfinRepository: JellyfinRepository
 ) : ViewModel() {
     var player: Player? = null
 
@@ -75,7 +80,8 @@ class PlayerViewModel(
         SettingsSheetState(
             settings = settings,
             musicScanner = musicScanner,
-            equalizerController = equalizerController
+            equalizerController = equalizerController,
+            jellyfinRepository = jellyfinRepository
         )
     )
     val settingsSheetState = _settingsSheetState.stateIn(
@@ -232,15 +238,29 @@ class PlayerViewModel(
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
+            var lastLocalTracks = emptyList<Track>()
+            var lastJellyfinTracks = emptyList<Track>()
             while (true) {
-                val tracks = trackRepository.getTracks()
+                val localTracks = trackRepository.getTracks()
+                val jellyfinTracks = jellyfinRepository.tracks.value
 
-                if (_trackList.value.size != tracks.size || !_trackList.value.containsAll(tracks)) {
+                // Compared as sets, since a list search per track is too slow for large libraries.
+                val haveLocalTracksChanged = localTracks != lastLocalTracks &&
+                        localTracks.toHashSet() != lastLocalTracks.toHashSet()
+                val haveJellyfinTracksChanged = jellyfinTracks !== lastJellyfinTracks
+
+                if (haveLocalTracksChanged || haveJellyfinTracksChanged) {
+                    lastLocalTracks = localTracks
+                    lastJellyfinTracks = jellyfinTracks
+
                     _trackList.update {
-                        tracks.sortedBy(_trackSort.value, _trackSortOrder.value)
+                        (localTracks + jellyfinTracks)
+                            .sortedBy(_trackSort.value, _trackSortOrder.value)
                     }
 
-                    if (_trackInfoSheetState.value.track != null) {
+                    // Playback is reset after a local file was edited. A library sync must not
+                    // interrupt the music.
+                    if (haveLocalTracksChanged && _trackInfoSheetState.value.track != null) {
                         _trackInfoSheetState.update {
                             it.copy(
                                 track = _trackList.value.fastFirstOrNull { track -> it.track?.uri == track.uri }
@@ -268,7 +288,7 @@ class PlayerViewModel(
             val playlist = savedPlayerState.playlist
             playlist?.let { playlist ->
                 val trackMediaItem = player?.currentMediaItem ?: savedPlayerState.track?.mediaItem
-                val index = playlist.trackList.indexOfFirst { trackMediaItem == it.mediaItem }
+                val index = playlist.trackList.indexOfFirst { it.matches(trackMediaItem) }
                 val track = playlist.trackList.getOrNull(index)
 
                 if (player?.mediaItemCount == 0) {
@@ -315,6 +335,19 @@ class PlayerViewModel(
                         }
                     }
 
+                    override fun onPlayerError(error: PlaybackException) {
+                        if (_playbackState.value.currentTrack?.isJellyfin != true) return
+                        Log.w("Jellyfin", "Playback failed: ${error.errorCodeName}", error)
+
+                        viewModelScope.launch {
+                            SnackbarController.sendEvent(
+                                SnackbarEvent(
+                                    message = R.string.jellyfin_playback_failed
+                                )
+                            )
+                        }
+                    }
+
                     override fun onMediaItemTransition(
                         mediaItem: MediaItem?,
                         reason: Int
@@ -322,7 +355,7 @@ class PlayerViewModel(
                         _playbackState.update {
                             it.copy(
                                 currentTrack = it.playlist?.trackList?.fastFirstOrNull {
-                                    it.mediaItem == mediaItem
+                                    it.matches(mediaItem)
                                 }.also { savedPlayerState.track = it },
                                 position = 0L
                             )
@@ -892,6 +925,7 @@ class PlayerViewModel(
                         pickedCoverArtBytes = null
                     )
                 }
+                if (rejectIfReadOnly(_trackInfoSheetState.value.track)) return
                 viewModelScope.launch {
                     _trackInfoSheetState.value.track?.let { track ->
                         _pendingMetadata.send(track to event.metadata)
@@ -1145,6 +1179,7 @@ class PlayerViewModel(
 
             OnWriteLyricsToTagClick -> {
                 val track = _trackInfoSheetState.value.track ?: return
+                if (rejectIfReadOnly(track)) return
 
                 _lyricsControlSheetState.value.lyricsFromRepository?.let { lyrics ->
                     val plain = lyrics.plain?.joinToString("\n")
@@ -1282,6 +1317,19 @@ class PlayerViewModel(
                 }
             }
         }
+    }
+
+    /** Tags of streamed tracks live on the server and can't be edited from here. */
+    private fun rejectIfReadOnly(track: Track?): Boolean {
+        if (track?.isJellyfin != true) return false
+        viewModelScope.launch {
+            SnackbarController.sendEvent(
+                SnackbarEvent(
+                    message = R.string.jellyfin_track_is_read_only
+                )
+            )
+        }
+        return true
     }
 
     fun playTrackFromUri(uri: Uri) {
@@ -1495,6 +1543,8 @@ class PlayerViewModel(
                 }
 
                 var lyrics: Lyrics? = lyricsRepository.getLyricsByUri(currentTrack.uri.toString())
+                    ?: jellyfinRepository.getLyrics(currentTrack)
+                        ?.also { lyricsRepository.insertLyrics(it) }
                     ?: fetchLyrics(currentTrack) ?: readLyricsFromTag(currentTrack)
                         ?.also { lyricsRepository.insertLyrics(it) }
 

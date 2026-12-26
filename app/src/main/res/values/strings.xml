@@ -1,6 +1,6 @@
 <resources>
     <!-- App name -->
-    <string name="app_name" translatable="false">Lotus</string>
+    <string name="app_name" translatable="false">Lotus Jellyfin</string>
 
     <!-- Links -->
     <!-- Lyrics provider link -->
@@ -341,4 +341,31 @@
 
     <string name="copy_error">Copy error</string>
     <string name="select_all">Select all</string>
+
+    <!-- Jellyfin -->
+    <string name="jellyfin">Jellyfin</string>
+    <string name="jellyfin_supporting_text">Stream music from your server</string>
+    <string name="jellyfin_server_address">Server address</string>
+    <string name="jellyfin_username">Username</string>
+    <string name="jellyfin_password">Password</string>
+    <string name="jellyfin_sign_in">Sign in</string>
+    <string name="jellyfin_sign_out">Sign out</string>
+    <string name="jellyfin_sign_out_explain">Remove this server\'s music from the app</string>
+    <string name="jellyfin_signed_in_as">Signed in as %1$s</string>
+    <string name="jellyfin_sync">Sync library</string>
+    <string name="jellyfin_syncing">Syncing…</string>
+    <string name="jellyfin_track_count">Tracks: %1$d</string>
+    <string name="jellyfin_quality">Stream quality</string>
+    <string name="jellyfin_quality_explain">Applies from the next track that loads</string>
+    <string name="jellyfin_quality_original">Original</string>
+    <string name="jellyfin_quality_kbps">%1$d kbps</string>
+    <string name="jellyfin_error_address">Check the server address</string>
+    <string name="jellyfin_error_unreachable">Can\'t reach the server</string>
+    <string name="jellyfin_error_insecure">Can\'t connect over https. To connect without encryption, type http:// before the address.</string>
+    <string name="jellyfin_error_not_jellyfin">No Jellyfin server found at this address</string>
+    <string name="jellyfin_error_credentials">Wrong username or password</string>
+    <string name="jellyfin_error_session">Your session has expired. Sign out and sign in again.</string>
+    <string name="jellyfin_error_server">The server returned an error</string>
+    <string name="jellyfin_playback_failed">Can\'t play this track from Jellyfin</string>
+    <string name="jellyfin_track_is_read_only">Tracks from Jellyfin can\'t be edited here</string>
 </resources>

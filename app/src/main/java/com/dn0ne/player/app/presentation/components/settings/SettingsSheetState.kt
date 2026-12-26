@@ -1,6 +1,7 @@
 package com.dn0ne.player.app.presentation.components.settings
 
 import com.dn0ne.player.EqualizerController
+import com.dn0ne.player.app.data.remote.jellyfin.JellyfinRepository
 import com.dn0ne.player.core.data.MusicScanner
 import com.dn0ne.player.core.data.Settings
 
@@ -9,5 +10,6 @@ data class SettingsSheetState(
     val musicScanner: MusicScanner,
     val isShown: Boolean = false,
     val equalizerController: EqualizerController,
+    val jellyfinRepository: JellyfinRepository,
     val foldersWithAudio: Set<String> = emptySet()
 )

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.ArrowBackIosNew
 import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.MusicNote
@@ -165,6 +166,14 @@ fun SettingsSheet(
                                     }
                                 ),
                                 SettingsItem(
+                                    title = context.resources.getString(R.string.jellyfin),
+                                    supportingText = context.resources.getString(R.string.jellyfin_supporting_text),
+                                    icon = Icons.Rounded.Dns,
+                                    onClick = {
+                                        navController.navigate(SettingsRoutes.Jellyfin)
+                                    }
+                                ),
+                                SettingsItem(
                                     title = context.resources.getString(R.string.tabs),
                                     supportingText = context.resources.getString(R.string.tabs_supporting_text),
                                     icon = Icons.Rounded.TableChart,
@@ -243,6 +252,16 @@ fun SettingsSheet(
                     )
                 }
 
+                composable<SettingsRoutes.Jellyfin> {
+                    JellyfinSettings(
+                        repository = state.jellyfinRepository,
+                        onBackClick = {
+                            navController.navigateUp()
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
                 composable<SettingsRoutes.Tabs> {
                     TabsSettings(
                         settings = state.settings,
@@ -308,6 +327,9 @@ sealed interface SettingsRoutes {
 
     @Serializable
     data object MusicScan : SettingsRoutes
+
+    @Serializable
+    data object Jellyfin : SettingsRoutes
 
     @Serializable
     data object Tabs : SettingsRoutes

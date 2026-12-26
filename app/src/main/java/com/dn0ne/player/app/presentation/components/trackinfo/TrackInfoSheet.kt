@@ -50,6 +50,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.dn0ne.player.R
+import com.dn0ne.player.app.data.remote.jellyfin.isJellyfin
 import com.dn0ne.player.app.domain.metadata.Metadata
 import com.dn0ne.player.app.domain.metadata.MetadataSearchResult
 import com.dn0ne.player.app.presentation.components.CoverArt
@@ -152,7 +153,9 @@ fun TrackInfoSheet(
                             ) {
                                 IconButton(
                                     onClick = {
-                                        if (state.showRisksOfMetadataEditingDialog) {
+                                        if (state.showRisksOfMetadataEditingDialog &&
+                                            state.track?.isJellyfin != true
+                                        ) {
                                             showAlertDialog = true
                                         } else {
                                             showEditDropdownMenu = true
@@ -167,6 +170,7 @@ fun TrackInfoSheet(
 
                                 EditDropdownMenu(
                                     isExpanded = showEditDropdownMenu,
+                                    isMetadataEditable = state.track?.isJellyfin != true,
                                     onLookForMetadataClick = {
                                         navController.navigate(TrackInfoRoutes.InfoSearch)
                                     },
@@ -292,10 +296,12 @@ fun TrackInfoSheet(
                             val sizeString = remember {
                                 "${(size / 1024f / 1024 * 100).roundToInt() / 100f} MB"
                             }
-                            TagRow(
-                                tag = context.resources.getString(R.string.size),
-                                value = sizeString
-                            )
+                            if (size > 0) {
+                                TagRow(
+                                    tag = context.resources.getString(R.string.size),
+                                    value = sizeString
+                                )
+                            }
 
                             val dateString = remember {
                                 DateFormat.getDateInstance().format(Date(dateModified * 1000L))

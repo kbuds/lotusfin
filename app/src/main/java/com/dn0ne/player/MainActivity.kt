@@ -32,10 +32,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
+import coil3.map.Mapper
 import coil3.memory.MemoryCache
 import coil3.request.transitionFactory
+import coil3.toUri
 import coil3.transition.CrossfadeTransition
 import com.dn0ne.player.app.data.MetadataWriter
+import com.dn0ne.player.app.data.remote.jellyfin.JellyfinRepository
 import com.dn0ne.player.app.domain.metadata.Metadata
 import com.dn0ne.player.app.domain.result.DataError
 import com.dn0ne.player.app.domain.result.Result
@@ -67,8 +70,14 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         enableEdgeToEdge()
 
+        val jellyfinRepository = get<JellyfinRepository>()
         SingletonImageLoader.setSafe {
             ImageLoader.Builder(applicationContext)
+                .components {
+                    add(Mapper<Uri, coil3.Uri> { uri, _ ->
+                        jellyfinRepository.resolveImage(uri)?.toUri()
+                    })
+                }
                 .transitionFactory(CrossfadeTransition.Factory())
                 .memoryCache {
                     MemoryCache.Builder()

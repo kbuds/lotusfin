@@ -19,6 +19,7 @@ import com.dn0ne.player.R
 @Composable
 fun EditDropdownMenu(
     isExpanded: Boolean,
+    isMetadataEditable: Boolean,
     onLookForMetadataClick: () -> Unit,
     onManualEditingClick: () -> Unit,
     onLyricsControlClick: () -> Unit,
@@ -33,41 +34,43 @@ fun EditDropdownMenu(
     ) {
         val context = LocalContext.current
 
-        DropdownMenuItem(
-            text = {
-                Text(
-                    text = context.resources.getString(R.string.look_for_metadata),
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Rounded.TravelExplore,
-                    contentDescription = null
-                )
-            },
-            onClick = {
-                onDismissRequest()
-                onLookForMetadataClick()
-            }
-        )
+        if (isMetadataEditable) {
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        text = context.resources.getString(R.string.look_for_metadata),
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.TravelExplore,
+                        contentDescription = null
+                    )
+                },
+                onClick = {
+                    onDismissRequest()
+                    onLookForMetadataClick()
+                }
+            )
 
-        DropdownMenuItem(
-            text = {
-                Text(
-                    text = context.resources.getString(R.string.edit_manually),
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Rounded.Edit,
-                    contentDescription = null
-                )
-            },
-            onClick = {
-                onDismissRequest()
-                onManualEditingClick()
-            }
-        )
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        text = context.resources.getString(R.string.edit_manually),
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = null
+                    )
+                },
+                onClick = {
+                    onDismissRequest()
+                    onManualEditingClick()
+                }
+            )
+        }
 
         DropdownMenuItem(
             text = {

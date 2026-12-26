@@ -329,4 +329,31 @@
 
     <string name="copy_error">Скопировать ошибку</string>
     <string name="select_all">Выбрать все</string>
+
+    <!-- Jellyfin -->
+    <string name="jellyfin">Jellyfin</string>
+    <string name="jellyfin_supporting_text">Слушайте музыку со своего сервера</string>
+    <string name="jellyfin_server_address">Адрес сервера</string>
+    <string name="jellyfin_username">Имя пользователя</string>
+    <string name="jellyfin_password">Пароль</string>
+    <string name="jellyfin_sign_in">Войти</string>
+    <string name="jellyfin_sign_out">Выйти</string>
+    <string name="jellyfin_sign_out_explain">Убрать музыку этого сервера из приложения</string>
+    <string name="jellyfin_signed_in_as">Вы вошли как %1$s</string>
+    <string name="jellyfin_sync">Синхронизировать библиотеку</string>
+    <string name="jellyfin_syncing">Синхронизация…</string>
+    <string name="jellyfin_track_count">Треков: %1$d</string>
+    <string name="jellyfin_quality">Качество потока</string>
+    <string name="jellyfin_quality_explain">Применится со следующего загруженного трека</string>
+    <string name="jellyfin_quality_original">Оригинал</string>
+    <string name="jellyfin_quality_kbps">%1$d кбит/с</string>
+    <string name="jellyfin_error_address">Проверьте адрес сервера</string>
+    <string name="jellyfin_error_unreachable">Сервер недоступен</string>
+    <string name="jellyfin_error_insecure">Не удалось подключиться по https. Чтобы подключиться без шифрования, введите http:// перед адресом.</string>
+    <string name="jellyfin_error_not_jellyfin">По этому адресу нет сервера Jellyfin</string>
+    <string name="jellyfin_error_credentials">Неверное имя пользователя или пароль</string>
+    <string name="jellyfin_error_session">Сеанс истёк. Выйдите и войдите снова.</string>
+    <string name="jellyfin_error_server">Сервер вернул ошибку</string>
+    <string name="jellyfin_playback_failed">Не удалось воспроизвести трек из Jellyfin</string>
+    <string name="jellyfin_track_is_read_only">Треки из Jellyfin нельзя редактировать здесь</string>
 </resources>
